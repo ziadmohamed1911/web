@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>For You</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --rose: #c0395a;
+        --rose-light: #e8637f;
+        --blush: #f5c6d0;
+        --petal: #fce8ed;
+        --cream: #fff8f9;
+        --wine: #8b1a38;
+        --text-muted: #b07080;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: var(--cream);
+        overflow: hidden;
+        font-family: "Cormorant Garamond", serif;
+        color: var(--rose);
+      }
+
+      /* ── FLOATING BACKGROUND PARTICLES ── */
+      #bg-canvas {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ── PHASE WRAPPERS ── */
+      .phase {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .phase.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* ══════════════ PHASE 1 ══════════════ */
+      #phase1 {
+        background: var(--cream);
+      }
+
+      .gate-card {
+        background: white;
+        border: 1px solid var(--blush);
+        border-radius: 28px;
+        padding: 52px 60px 48px;
+        text-align: center;
+        box-shadow: 0 8px 60px rgba(192, 57, 90, 0.09);
+        max-width: 420px;
+        width: 90%;
+      }
+      .gate-icon {
+        font-size: 2.4rem;
+        margin-bottom: 18px;
+        display: block;
+        animation: pulse-soft 2.4s ease-in-out infinite;
+      }
+      @keyframes pulse-soft {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.12);
+        }
+      }
+      .gate-card h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 1.65rem;
+        font-weight: 400;
+        font-style: italic;
+        color: var(--wine);
+        line-height: 1.4;
+        margin-bottom: 32px;
+      }
+      .gate-card input {
+        width: 100%;
+        border: none;
+        border-bottom: 1.5px solid var(--blush);
+        background: transparent;
+        padding: 10px 4px;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.25rem;
+        color: var(--wine);
+        text-align: center;
+        outline: none;
+        letter-spacing: 0.12em;
+        transition: border-color 0.3s;
+      }
+      .gate-card input::placeholder {
+        color: var(--blush);
+      }
+      .gate-card input:focus {
+        border-color: var(--rose-light);
+      }
+
+      .btn-start {
+        margin-top: 30px;
+        padding: 14px 48px;
+        background: linear-gradient(135deg, var(--rose-light), var(--rose));
+        color: white;
+        border: none;
+        border-radius: 50px;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.1rem;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+        box-shadow: 0 4px 24px rgba(192, 57, 90, 0.28);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s,
+          opacity 0.2s;
+      }
+      .btn-start:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 32px rgba(192, 57, 90, 0.36);
+      }
+      .btn-start:active {
+        transform: translateY(0);
+      }
+      .btn-start:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .gate-hint {
+        margin-top: 14px;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+        min-height: 1rem;
+        transition: opacity 0.3s;
+      }
+
+      /* ══════════════ PHASE 2 ══════════════ */
+      #phase2 {
+        background: var(--cream);
+      }
+
+      .main-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 36px;
+        z-index: 2;
+        position: relative;
+      }
+
+      /* ── TEXT HEART ── */
+      .heart-wrap {
+        position: relative;
+        width: min(480px, 90vw);
+        height: min(480px, 90vw);
+      }
+      #heart-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .heart-center-msg {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+      .heart-center-msg span {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(1.1rem, 3.5vw, 1.55rem);
+        font-style: italic;
+        color: var(--wine);
+        text-shadow:
+          0 0 18px rgba(255, 255, 255, 0.9),
+          0 0 36px rgba(255, 255, 255, 0.7);
+        letter-spacing: 0.04em;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      /* ── SURPRISE BUTTON ── */
+      .btn-surprise {
+        padding: 16px 52px;
+        background: white;
+        color: var(--rose);
+        border: 1.5px solid var(--rose-light);
+        border-radius: 50px;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.15rem;
+        letter-spacing: 0.07em;
+        cursor: pointer;
+        box-shadow: 0 4px 28px rgba(192, 57, 90, 0.12);
+        transition: all 0.25s;
+        position: relative;
+        overflow: visible;
+      }
+      .btn-surprise:hover {
+        background: var(--rose);
+        color: white;
+        box-shadow: 0 8px 40px rgba(192, 57, 90, 0.3);
+        transform: translateY(-2px);
+      }
+
+      /* ── BURST HEARTS ── */
+      .burst-heart {
+        position: fixed;
+        pointer-events: none;
+        font-size: 1rem;
+        z-index: 999;
+        animation: float-up var(--dur) ease-out forwards;
+        will-change: transform, opacity;
+      }
+      @keyframes float-up {
+        0% {
+          transform: translate(0, 0) scale(0.6) rotate(var(--rot));
+          opacity: 1;
+        }
+        60% {
+          opacity: 0.8;
+        }
+        100% {
+          transform: translate(var(--dx), var(--dy)) scale(var(--sc))
+            rotate(calc(var(--rot) + 40deg));
+          opacity: 0;
+        }
+      }
+
+      /* ── SUBTITLE ── */
+      .subtitle {
+        font-size: clamp(0.8rem, 2vw, 0.95rem);
+        color: var(--text-muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        animation: fade-breathe 4s ease-in-out infinite;
+      }
+      @keyframes fade-breathe {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- PHASE 1 -->
+    <div class="phase" id="phase1">
+      <div class="gate-card">
+        <span class="gate-icon">🌸</span>
+        <h1>Are you ready<br />for the questions?</h1>
+        <input
+          type="text"
+          id="gate-input"
+          placeholder="type here…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <br />
+        <button class="btn-start" id="btn-start" disabled>Begin</button>
+        <p class="gate-hint" id="gate-hint">&nbsp;</p>
+      </div>
+    </div>
+
+    <!-- PHASE 2 -->
+    <div class="phase hidden" id="phase2">
+      <div class="main-content">
+        <p class="subtitle">always &amp; forever</p>
+        <div class="heart-wrap">
+          <canvas id="heart-canvas"></canvas>
+          <div class="heart-center-msg">
+            <span>Love You<br />Forever,Loly</span>
+          </div>
+        </div>
+        <button class="btn-surprise" id="btn-surprise">
+          ✦ Click for a surprise ✦
+        </button>
+      </div>
+    </div>
+
+    <script>
+      /* ═══════════════════════════════════════════
+   BACKGROUND FLOATING PARTICLES
+═══════════════════════════════════════════ */
+      (function bgParticles() {
+        const cv = document.getElementById("bg-canvas");
+        const ctx = cv.getContext("2d");
+        let W,
+          H,
+          particles = [];
+
+        function resize() {
+          W = cv.width = window.innerWidth;
+          H = cv.height = window.innerHeight;
+        }
+
+        const SYMBOLS = ["♡", "✦", "·", "˙", "♡"];
+        const COLORS = [
+          "rgba(192,57,90,",
+          "rgba(232,99,127,",
+          "rgba(240,180,195,",
+        ];
+
+        function spawn() {
+          const col = COLORS[(Math.random() * COLORS.length) | 0];
+          return {
+            x: Math.random() * W,
+            y: H + 20,
+            s: 8 + Math.random() * 14,
+            sp: 0.22 + Math.random() * 0.55,
+            a: 0.08 + Math.random() * 0.28,
+            drift: (Math.random() - 0.5) * 0.4,
+            sym: SYMBOLS[(Math.random() * SYMBOLS.length) | 0],
+            col,
+          };
+        }
+
+        for (let i = 0; i < 32; i++) {
+          const p = spawn();
+          p.y = Math.random() * H;
+          particles.push(p);
+        }
+
+        function frame() {
+          ctx.clearRect(0, 0, W, H);
+          particles.forEach((p, i) => {
+            ctx.globalAlpha = p.a;
+            ctx.fillStyle = p.col + p.a + ")";
+            ctx.font = `${p.s}px serif`;
+            ctx.fillText(p.sym, p.x, p.y);
+            p.y -= p.sp;
+            p.x += p.drift;
+            if (p.y < -20) particles[i] = spawn();
+          });
+          if (particles.length < 38) particles.push(spawn());
+          requestAnimationFrame(frame);
+        }
+
+        window.addEventListener("resize", resize);
+        resize();
+        frame();
+      })();
+
+      /* ═══════════════════════════════════════════
+   PHASE 1 — GATEKEEPER
+═══════════════════════════════════════════ */
+      const gateInput = document.getElementById("gate-input");
+      const btnStart = document.getElementById("btn-start");
+      const gateHint = document.getElementById("gate-hint");
+
+      gateInput.addEventListener("input", () => {
+        const v = gateInput.value.trim().toLowerCase();
+        btnStart.disabled = v !== "ok";
+        gateHint.textContent = v && v !== "ok" ? 'Just type "ok" ♡' : "";
+      });
+
+      gateInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !btnStart.disabled) launch();
+      });
+
+      btnStart.addEventListener("click", launch);
+
+      function launch() {
+        const p1 = document.getElementById("phase1");
+        const p2 = document.getElementById("phase2");
+        p1.classList.add("hidden");
+        setTimeout(() => {
+          p1.style.display = "none";
+          p2.classList.remove("hidden");
+          buildTextHeart();
+        }, 950);
+      }
+
+      /* ═══════════════════════════════════════════
+   TEXT HEART CANVAS
+═══════════════════════════════════════════ */
+      function buildTextHeart() {
+        const cv = document.getElementById("heart-canvas");
+        const ctx = cv.getContext("2d");
+        const SIZE = cv.offsetWidth;
+        cv.width = SIZE * devicePixelRatio;
+        cv.height = SIZE * devicePixelRatio;
+        ctx.scale(devicePixelRatio, devicePixelRatio);
+
+        const CX = SIZE / 2,
+          CY = SIZE / 2 + SIZE * 0.04;
+        const SCALE = SIZE * 0.38;
+
+        // heart parametric
+        function heartPoint(t) {
+          const x = 16 * Math.pow(Math.sin(t), 3);
+          const y = -(
+            13 * Math.cos(t) -
+            5 * Math.cos(2 * t) -
+            2 * Math.cos(3 * t) -
+            Math.cos(4 * t)
+          );
+          return [CX + (x * SCALE) / 16, CY + (y * SCALE) / 16];
+        }
+
+        // Build pixel mask
+        const RES = SIZE;
+        const mask = new Uint8Array(RES * RES);
+        const steps = 3600;
+        const poly = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * Math.PI * 2;
+          poly.push(heartPoint(t));
+        }
+
+        // Ray-cast fill
+        for (let py = 0; py < RES; py++) {
+          let crossings = 0;
+          for (let seg = 0; seg < poly.length - 1; seg++) {
+            const [ax, ay] = poly[seg];
+            const [bx, by] = poly[seg + 1];
+            if ((ay <= py && by > py) || (by <= py && ay > py)) {
+              const t2 = (py - ay) / (by - ay);
+              if (ax + t2 * (bx - ax) > 0) crossings++;
+            }
+          }
+          // Not filling individual pixels; we'll check per-text-char instead
+          mask[py * RES] = crossings; // store leftmost — we'll do full row below
+        }
+
+        // We'll draw characters grid-sampling the polygon
+        const phrase = "love you forever ";
+        const CHAR_SIZE = Math.max(6, Math.round(SIZE / 78));
+        ctx.font = `${CHAR_SIZE}px 'Cormorant Garamond', serif`;
+        ctx.textBaseline = "middle";
+        const lineH = CHAR_SIZE * 1.18;
+        const charW = ctx.measureText("a").width * 1.05;
+
+        let phraseIdx = 0;
+
+        function insideHeart(px, py) {
+          // Ray cast from point rightward
+          let crossings = 0;
+          for (let seg = 0; seg < poly.length - 1; seg++) {
+            const [ax, ay] = poly[seg];
+            const [bx, by] = poly[seg + 1];
+            if ((ay <= py && by > py) || (by <= py && ay > py)) {
+              const tx = ax + ((py - ay) / (by - ay)) * (bx - ax);
+              if (tx > px) crossings++;
+            }
+          }
+          return crossings % 2 === 1;
+        }
+
+        // Color gradient: edge = light rose, center = deep wine
+        function colorAt(px, py) {
+          const dx = (px - CX) / SCALE;
+          const dy = (py - CY) / SCALE;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const t3 = Math.min(dist / 0.95, 1);
+          // interpolate wine -> rose-light
+          const r = Math.round(139 + (232 - 139) * t3);
+          const g = Math.round(26 + (99 - 26) * t3);
+          const b = Math.round(56 + (127 - 56) * t3);
+          return `rgb(${r},${g},${b})`;
+        }
+
+        // Draw row by row
+        for (let row = CHAR_SIZE; row < SIZE - CHAR_SIZE; row += lineH) {
+          for (let col = 4; col < SIZE - 4; col += charW) {
+            if (insideHeart(col, row)) {
+              const ch = phrase[phraseIdx % phrase.length];
+              phraseIdx++;
+              ctx.fillStyle = colorAt(col, row);
+              ctx.globalAlpha = 0.82 + Math.random() * 0.18;
+              ctx.fillText(ch, col, row);
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // Soft vignette / glow overlay to make center readable
+        const grd = ctx.createRadialGradient(
+          CX,
+          CY,
+          SIZE * 0.07,
+          CX,
+          CY,
+          SIZE * 0.38,
+        );
+        grd.addColorStop(0, "rgba(255,248,249,.72)");
+        grd.addColorStop(0.55, "rgba(255,248,249,.18)");
+        grd.addColorStop(1, "rgba(255,248,249,0)");
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, SIZE, SIZE);
+      }
+
+      /* ═══════════════════════════════════════════
+   SURPRISE BUTTON — HEART BURST
+═══════════════════════════════════════════ */
+      document
+        .getElementById("btn-surprise")
+        .addEventListener("click", function (e) {
+          const btn = e.currentTarget;
+          const rect = btn.getBoundingClientRect();
+          const ox = rect.left + rect.width / 2;
+          const oy = rect.top + rect.height / 2;
+
+          const HEARTS = ["♥", "♡", "❤", "💕", "✦"];
+          const COUNT = (38 + Math.random() * 22) | 0;
+
+          for (let i = 0; i < COUNT; i++) {
+            setTimeout(() => {
+              const el = document.createElement("div");
+              el.className = "burst-heart";
+              const size = 0.7 + Math.random() * 2.2;
+              const angle = ((Math.random() * 260 - 130) * Math.PI) / 180;
+              const dist = 200 + Math.random() * 420;
+              const dx = Math.sin(angle) * dist;
+              const dy = -(
+                Math.abs(Math.cos(angle)) * dist +
+                120 +
+                Math.random() * 140
+              );
+              const dur = 1.1 + Math.random() * 1.5;
+              const rot = (Math.random() - 0.5) * 60;
+              const sc = 0.8 + Math.random() * 1.4;
+
+              // color range: wine to blush
+              const hue = 340 + (Math.random() * 20 - 10);
+              const sat = 60 + Math.random() * 30;
+              const lig = 50 + Math.random() * 30;
+
+              el.style.cssText = `
+        left:${ox}px; top:${oy}px;
+        font-size:${size}rem;
+        color:hsl(${hue},${sat}%,${lig}%);
+        --dur:${dur}s;
+        --dx:${dx}px;
+        --dy:${dy}px;
+        --rot:${rot}deg;
+        --sc:${sc};
+        transform-origin: center center;
+      `;
+              el.textContent = HEARTS[(Math.random() * HEARTS.length) | 0];
+              document.body.appendChild(el);
+              setTimeout(() => el.remove(), dur * 1000 + 100);
+            }, i * 28);
+          }
+        });
+    </script>
+  </body>
+</html>
